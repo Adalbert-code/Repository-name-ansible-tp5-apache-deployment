@@ -1,0 +1,51 @@
+---
+# ============================================
+# PLAYBOOK - DÉPLOIEMENT APACHE (HTTPD)
+# TP-5 : Déployer un conteneur Apache
+# ============================================
+
+- name: Déployer Apache avec Docker
+  hosts: prod
+  become: true
+
+  tasks:
+    - name: Installer les prérequis Python pour Docker
+      ansible.builtin.apt:
+        name:
+          - python3-pip
+          - python3-docker
+        state: present
+        update_cache: true
+
+    - name: Installer le module Python docker
+      ansible.builtin.pip:
+        name: docker
+        state: present
+
+    - name: Déployer le container Apache (httpd)
+      community.docker.docker_container:
+        name: apache-webapp
+        image: httpd:latest
+        state: started
+        restart_policy: unless-stopped
+        ports:
+          - "80:80"
+        env:
+          ENV: "{{ env }}"
+
+    - name: Attendre que Apache démarre
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: 80
+        delay: 5
+        timeout: 30
+
+    - name: Vérifier que Apache répond
+      ansible.builtin.uri:
+        url: "http://{{ ansible_host }}"
+        status_code: 200
+      register: apache_check
+
+    - name: Afficher le résultat
+      ansible.builtin.debug:
+        msg: "✅ Apache déployé avec succès sur http://{{ ansible_host }}"

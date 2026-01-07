@@ -1,0 +1,98 @@
+# ============================================
+# VARIABLES DE GROUPE - ENVIRONNEMENT PROD
+# Fichier Template (Example)
+# ============================================
+#
+# Ce fichier est un TEMPLATE et doit être copié vers 'prod' :
+#   cp group_vars/prod.example group_vars/prod
+#
+# Le fichier 'prod' (sans extension) est exclu du versionnement
+# par .gitignore pour protéger les credentials sensibles.
+#
+# ============================================
+
+# ------------------------------------------
+# AUTHENTIFICATION SSH
+# ------------------------------------------
+# Informations de connexion pour l'accès aux serveurs
+
+# Utilisateur SSH
+# Doit avoir les droits sudo sur les serveurs cibles
+ansible_user: admin
+
+# Mot de passe SSH
+# ⚠️ SÉCURITÉ : À remplacer par votre mot de passe réel
+# ⚠️ NE JAMAIS commiter le vrai mot de passe dans Git
+#
+# Alternatives sécurisées :
+# 1. Authentification par clé SSH (recommandé) :
+#    ansible_ssh_private_key_file: ~/.ssh/id_rsa
+#    # Supprimer ansible_ssh_pass
+#
+# 2. Ansible Vault (chiffrement) :
+#    ansible-vault encrypt_string 'votre_mot_de_passe' --name 'ansible_ssh_pass'
+#
+# 3. Variables d'environnement :
+#    ansible_ssh_pass: "{{ lookup('env', 'ANSIBLE_SSH_PASSWORD') }}"
+#
+ansible_ssh_pass: YOUR_PASSWORD_HERE
+
+# ------------------------------------------
+# CONFIGURATION PYTHON
+# ------------------------------------------
+# Chemin vers l'interpréteur Python sur les hôtes distants
+# Ubuntu 22.04 utilise Python 3.10 par défaut
+ansible_python_interpreter: /usr/bin/python3
+
+# ------------------------------------------
+# VARIABLES MÉTIER
+# ------------------------------------------
+# Variables spécifiques à l'environnement de production
+
+# Nom de l'environnement
+# Utilisé pour les tags, nommage des ressources, logique conditionnelle
+env: production
+
+# Exemples d'autres variables possibles :
+# 
+# # Versions des applications
+# app_version: "1.0.0"
+# docker_image_tag: "latest"
+# 
+# # Configuration des services
+# apache_port: 80
+# apache_max_connections: 150
+# 
+# # Sauvegardes
+# backup_enabled: true
+# backup_retention_days: 30
+# 
+# # Monitoring
+# monitoring_enabled: true
+# log_level: "INFO"
+# 
+# # Sécurité
+# firewall_enabled: true
+# ssl_enabled: true
+# 
+# # Notifications
+# alert_email: "devops@example.com"
+
+# ============================================
+# INSTRUCTIONS D'UTILISATION
+# ============================================
+#
+# 1. Copier ce fichier :
+#    cp group_vars/prod.example group_vars/prod
+#
+# 2. Éditer avec vos vraies valeurs :
+#    nano group_vars/prod
+#    # ou
+#    vim group_vars/prod
+#
+# 3. Vérifier que prod est dans .gitignore :
+#    cat .gitignore | grep "group_vars/prod"
+#
+# 4. NE JAMAIS commiter le fichier 'prod' réel
+#
+# ============================================

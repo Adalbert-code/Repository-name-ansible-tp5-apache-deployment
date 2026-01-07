@@ -1,0 +1,21 @@
+﻿# Vagrant
+.vagrant/
+*.log
+
+# Ansible
+*.retry
+webapp/group_vars/prod
+
+# Backups
+*.tar.gz
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

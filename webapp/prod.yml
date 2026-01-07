@@ -1,0 +1,148 @@
+# ============================================
+# INVENTAIRE ANSIBLE - FORMAT YAML
+# TP-5 : Déploiement Apache avec Docker
+# Auteur : Adalbert - DevOps Engineer in training
+# ============================================
+#
+# Ce fichier d'inventaire démontre les bonnes pratiques Ansible
+# pour la gestion d'environnements conteneurisés éphémères.
+#
+# ============================================
+
+# ============================================
+# SECTION : VARIABLES GLOBALES (all:vars)
+# ============================================
+# Ces variables s'appliquent à TOUS les hôtes de l'inventaire
+# Elles peuvent être surchargées au niveau du groupe ou de l'hôte
+
+all:
+  vars:
+    # ------------------------------------------
+    # Interpréteur Python
+    # ------------------------------------------
+    # Spécifie l'interpréteur Python à utiliser sur l'hôte distant
+    # Nécessaire car certaines distributions n'ont pas 'python' dans le PATH
+    # mais uniquement 'python3'
+    ansible_python_interpreter: /usr/bin/python3
+    
+    # ------------------------------------------
+    # Configuration SSH - Environnement de développement
+    # ------------------------------------------
+    # ⚠️ IMPORTANT : Ces options sont adaptées pour un environnement
+    # de DÉVELOPPEMENT/TEST avec des containers Docker éphémères.
+    # 
+    # NE JAMAIS utiliser ces options en PRODUCTION !
+    #
+    # Explication des options SSH :
+    #
+    # 1. StrictHostKeyChecking=no
+    #    - Désactive la vérification de l'empreinte de la clé SSH de l'hôte
+    #    - Problème résolu : Évite l'erreur "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!"
+    #    - Quand l'utiliser : Containers éphémères, VMs de test, environnements CI/CD
+    #    - Quand NE PAS l'utiliser : Production, serveurs permanents, données sensibles
+    #    - Risque : Exposition aux attaques "Man-in-the-Middle" (MITM)
+    #
+    # 2. UserKnownHostsFile=/dev/null
+    #    - N'enregistre PAS les clés SSH dans le fichier known_hosts
+    #    - Évite l'accumulation de clés dans ~/.ssh/known_hosts
+    #    - Utile pour des hôtes qui changent fréquemment d'identité
+    #
+    # Alternative sécurisée pour la production :
+    # ansible_ssh_private_key_file: ~/.ssh/id_rsa
+    # (et supprimer ansible_ssh_pass, utiliser l'authentification par clé)
+    #
+    ansible_ssh_common_args: '-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null'
+    
+    # ------------------------------------------
+    # Options SSH supplémentaires (commentées)
+    # ------------------------------------------
+    # Décommentez selon vos besoins :
+    #
+    # ansible_ssh_common_args: >-
+    #   -o StrictHostKeyChecking=no
+    #   -o UserKnownHostsFile=/dev/null
+    #   -o IdentitiesOnly=yes              # Utiliser uniquement les clés spécifiées
+    #   -o ConnectTimeout=10               # Timeout de connexion (10 secondes)
+    #   -o ServerAliveInterval=60          # Keep-alive toutes les 60 secondes
+    #   -o ServerAliveCountMax=3           # Nombre de tentatives avant déconnexion
+
+# ============================================
+# SECTION : GROUPES D'HÔTES
+# ============================================
+# Organisation hiérarchique des serveurs par environnement/fonction
+
+  children:
+    # ------------------------------------------
+    # GROUPE : prod
+    # ------------------------------------------
+    # Serveurs de l'environnement de production
+    # (Note : ici "prod" désigne le groupe, pas nécessairement la production réelle)
+    
+    prod:
+      # ------------------------------
+      # HOSTS : Liste des serveurs
+      # ------------------------------
+      hosts:
+        client-prod:
+          # Adresse IP du container Docker
+          # Cette IP est attribuée par le réseau bridge Docker (172.17.0.0/16)
+          ansible_host: 172.17.0.2
+          
+          # Port SSH du container
+          # Port standard SSH (22) exposé par le container
+          ansible_port: 22
+      
+      # ------------------------------
+      # VARIABLES DU GROUPE PROD
+      # ------------------------------
+      # Ces variables s'appliquent à tous les hôtes du groupe 'prod'
+      vars:
+        # Variable métier indiquant l'environnement
+        # Utilisée dans les playbooks pour des logiques conditionnelles
+        # ou des configurations spécifiques à l'environnement
+        env: production
+        
+        # Autres variables possibles (exemples commentés) :
+        # app_version: "1.0.0"              # Version de l'application
+        # backup_enabled: true              # Activer les sauvegardes
+        # monitoring_enabled: true          # Activer la supervision
+        # log_level: "INFO"                 # Niveau de log
+        # max_connections: 100              # Nombre max de connexions
+
+# ============================================
+# NOTES ADDITIONNELLES
+# ============================================
+#
+# 1. STRUCTURE HIÉRARCHIQUE DES VARIABLES
+#    Ordre de priorité (du moins au plus prioritaire) :
+#    all:vars < group:vars < host:vars < extra_vars (-e)
+#
+# 2. ALTERNATIVES D'INVENTAIRE
+#    - Format INI : Plus simple, moins flexible
+#    - Format YAML : Plus structuré, supporte types complexes
+#    - Inventaire dynamique : Scripts/plugins pour environnements cloud
+#
+# 3. GROUPES IMBRIQUÉS (exemple) :
+#    children:
+#      production:
+#        children:
+#          webservers:
+#            hosts: [...]
+#          databases:
+#            hosts: [...]
+#
+# 4. PATTERNS DE SÉLECTION D'HÔTES :
+#    ansible all -i prod.yml                    # Tous les hôtes
+#    ansible prod -i prod.yml                   # Groupe prod
+#    ansible client-prod -i prod.yml            # Hôte spécifique
+#    ansible 'prod:&webservers' -i prod.yml     # Intersection
+#    ansible 'prod:!databases' -i prod.yml      # Exclusion
+#
+# 5. VALIDATION DE L'INVENTAIRE :
+#    ansible-inventory -i prod.yml --list       # Vue JSON
+#    ansible-inventory -i prod.yml --graph      # Vue arbre
+#    ansible all -i prod.yml --list-hosts       # Liste des hôtes
+#
+# ============================================
+# FIN DU FICHIER
+# ============================================
